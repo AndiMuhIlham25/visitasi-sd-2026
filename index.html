@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instrumen Visitasi SD 2026</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--tx:#1a2238;--mu:#667;--navy:#17274a;--gold:#b88a00;--bd:#d5d9e3;--in:#f8f9fc}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141f;--card:#1a2030;--tx:#e8eaf2;--mu:#99a;--bd:#2f374d;--in:#121726;--navy:#2a3f73;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141f;--card:#1a2030;--tx:#e8eaf2;--mu:#99a;--bd:#2f374d;--in:#121726;--navy:#2a3f73;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:820px;margin:0 auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:19px;margin:8px 0 2px;text-align:center}.sub{text-align:center;color:var(--gold);font-weight:700;margin-bottom:14px}
+.sec{background:var(--navy);color:#fff;padding:9px 12px;border-radius:8px 8px 0 0;font-weight:700;margin-top:18px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-top:0;border-radius:0 0 8px 8px;padding:6px 12px 12px}
+.it{padding:10px 0;border-bottom:1px solid var(--bd)}.it:last-child{border:0}
+.q{font-weight:600}.cr{font-size:12.5px;color:var(--mu);margin:2px 0 6px}
+label.r{display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:14px}
+input[type=text],input[type=date],input[type=tel],textarea,input[type=number],select{width:100%;background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:8px;font:inherit}
+textarea{min-height:48px;resize:vertical}
+.g{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;padding:5px 0}
+@media(max-width:560px){.g{grid-template-columns:1fr}}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
+th,td{border:1px solid var(--bd);padding:4px;text-align:left}th{background:var(--in)}td input{padding:5px;min-width:70px}
+.btn{display:block;width:100%;margin:20px 0 6px;padding:14px;border:0;border-radius:10px;background:var(--gold);color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer}
+.msg{text-align:center;color:var(--mu);font-size:13px;min-height:20px}.tot{font-weight:700;text-align:right;padding-top:6px}
+.sm{background:none;border:1px solid var(--bd);color:var(--mu);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>INSTRUMEN VISITASI DAN PENDAMPINGAN LAPANGAN</h1>
+<div style="text-align:center;font-style:italic">Program Revitalisasi Sekolah Dasar (SD)</div>
+<div class="sub">TAHUN ANGGARAN 2026</div>
+<div class="sec">IDENTITAS RESPONDEN</div>
+<div class="card" id="idn"></div>
+<div id="parts"></div>
+<div class="sec">RENCANA DAN REALISASI PENGGUNAAN DANA BANTUAN</div>
+<div class="card"><div class="cr">Isikan volume (unit) dan anggaran (Rp) sesuai RAB dan laporan realisasi.</div>
+<div class="tw"><table id="bt"></table></div>
+<div class="it"><div class="q">Tahap termin pencairan yang diterima</div>
+<label class="r"><input type="radio" name="termin" value="1 Tahap"> 1 Tahap</label><label class="r"><input type="radio" name="termin" value="2 Tahap"> 2 Tahap</label></div></div>
+<div class="sec">KENDALA &amp; SOLUSI</div>
+<div class="card" id="nar"></div>
+<div class="sec">CATATAN VERIFIKASI KRITIS (UNTUK FASILITATOR)</div>
+<div class="card" id="kr"></div>
+<div class="sec">LEMBAR PENGESAHAN</div>
+<div class="card" id="ttd"></div>
+<button class="btn" id="go">Unduh PDF</button>
+<div class="msg" id="msg"></div>
+<div id="prev"></div>
+<div style="text-align:center"><button class="sm" id="rs">Kosongkan semua isian</button></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),V=n=>{const e=document.querySelector('[name="'+n+'"]');if(!e)return'';if(e.type==='radio'){const c=document.querySelector('[name="'+n+'"]:checked');return c?c.value:''}return e.value.trim()};
+const KAB=['Kota Palu','Banggai','Banggai Kepulauan','Banggai Laut','Buol','Donggala','Morowali','Morowali Utara','Parigi Moutong','Poso','Sigi','Tojo Una-Una','Tolitoli'];
+const ID=[['satuan','Nama Satuan'],['npsn','NPSN'],['akr','Akreditasi','r',['A','B','C','Belum Terakreditasi','Tidak Terakreditasi']],['resp','Nama Responden'],['jab','Jabatan'],['hp','No. HP','tel'],['kab','Kabupaten/Kota','s',KAB],['prov','Provinsi','f','Sulawesi Tengah'],['tgl','Tanggal Kunjungan','date']];
+const P=[
+['A','Bagian A — Kesesuaian dengan Petunjuk Teknis','Kelengkapan administrasi dan keabsahan dokumen swakelola',[
+['Perjanjian Kerja Sama (PKS) antara Satuan dengan PPK','0 = tidak ada dokumen | 1 = ada, tanpa pengesahan | 2 = ada, disahkan PPK'],
+['SK Pembentukan Panitia Pembangunan (P2SP)','0 = tidak ada | 1 = ada, tanpa pengesahan | 2 = ada, disahkan kepala satuan'],
+['Susunan Keanggotaan P2SP sesuai Panduan (5 unsur)','0 = tidak sesuai | 1 = kurang dari 5 unsur | 2 = lengkap 5 unsur'],
+['Gambar Teknis / DED (Detail Engineering Design)','0 = tidak ada | 1 = ada, tanpa pengesahan | 2 = ada, disahkan perencana'],
+['Rencana Anggaran Biaya (RAB)','0 = tidak ada | 1 = ada, tanpa pengesahan | 2 = ada, disahkan perencana'],
+['Rencana Kerja dan Syarat-syarat (RKS)','0 = tidak ada | 1 = ada, tanpa pengesahan | 2 = ada, disahkan perencana'],
+['Rencana Kurva-S','0 = tidak ada | 1 = ada, tanpa pengesahan | 2 = ada, disahkan perencana'],
+['Informasi / Papan Nama Kegiatan sesuai Juknis','0 = tidak ada | 1 = ada, konten < 7 item | 2 = ada, konten 7–8 item lengkap'],
+['Buku Kas Umum (BKU)','0 = tidak ada | 1 = ada, tanpa pengesahan | 2 = ada, disahkan kepala satuan'],
+['Buku Bank (BB)','0 = tidak ada | 1 = ada, tanpa pengesahan | 2 = ada, disahkan kepala satuan'],
+['Buku Pembantu Kas Tunai (BKT)','0 = tidak ada | 1 = ada, tanpa pengesahan | 2 = ada, disahkan kepala satuan']]],
+['B','Bagian B — Kepatuhan dan Ketertiban Laporan','Kepatuhan dan ketepatan penyusunan serta penyampaian laporan',[
+['Laporan Awal Penerimaan Dana','0 = tidak ada | 1 = ada, belum disahkan | 2 = ada, sudah disahkan'],
+['Laporan Kemajuan Mingguan kepada Fasilitator','0 = tidak ada | 1 = ada, belum dilaporkan | 2 = ada, sudah dilaporkan'],
+['Laporan Kemajuan Bulanan kepada Fasilitator PT','0 = tidak pernah | 1 = ada, tidak dilaporkan | 2 = ada, dilaporkan ke Direktorat via fasilitator'],
+['Foto Kemajuan Kegiatan (4 tampak dari titik yang sama)','0 = tidak ada | 1 = kurang dari 4 tampak | 2 = ada, lengkap 4 tampak'],
+['Laporan Kemajuan 50% + BA Verifikasi Fasilitator','0 = tidak pernah | 1 = ada, laporan saja | 2 = ada, laporan + BA fasilitator. *Dilewati bila belum 50%']]],
+['C','Bagian C — Kesesuaian Pelaksanaan dengan Perencanaan','Verifikasi fisik dan teknis di lapangan',[
+['Kesesuaian Dokumen RAB dengan Gambar (DED)','0 = tidak sesuai | 1 = sesuai, belum ikuti panduan | 2 = sesuai dan sudah ikuti panduan'],
+['Kesesuaian Dimensi Ruang di Lapangan terhadap Gambar','0 = tidak sesuai | 1 = sesuai, belum ikuti panduan | 2 = sesuai dan sudah ikuti panduan'],
+['Kesesuaian Lingkup Pekerjaan di Lapangan dengan Perencanaan','0 = tidak sesuai | 1 = sesuai, belum ikuti panduan | 2 = sesuai dan sudah ikuti panduan'],
+['Kesesuaian Spesifikasi Material di Lapangan dengan Perencanaan','0 = tidak sesuai | 1 = tidak lengkap / sebagian tidak sesuai | 2 = sesuai semuanya'],
+['Kelengkapan Menu dengan Perabot / Mebelair / APE Luar','0 = tidak tersedia | 1 = ada perabot | 2 = ada perabot dan sesuai perencanaan'],
+['Saldo Buku Pembantu Kas Tunai (BKT) < Rp5 juta','0 = > Rp5 juta | 1 = < Rp5 juta tapi tidak ada di BKT | 2 = < Rp5 juta, tercatat di BKT'],
+['Bukti Survei Harga Bahan dari Minimal 3 Sumber','0 = tidak tercantum | 1 = ada, < 3 pembanding | 2 = ada, minimal 3 pembanding']]]];
+const BJ=['Pembangunan Ruang Kelas Baru beserta perabot','Pembangunan Ruang Administrasi beserta perabot','Pembangunan Ruang UKS beserta perabot','Pembangunan Toilet dan Sanitasi beserta perabot','Pembangunan Area Bermain beserta APE','Rehabilitasi Ruang Kelas','Rehabilitasi Ruang Administrasi','Rehabilitasi Toilet','Penataan Lingkungan dan Sanitasi'];
+const NR=[['n1','1. Kendala dan Tantangan dalam Pelaksanaan Revitalisasi','Hambatan teknis, administrasi, atau koordinasi.'],['n2','2. Solusi yang Ditempuh','Langkah atau strategi satuan mengatasi kendala.'],['n3','3. Catatan Penting dan Rekomendasi','Masukan untuk tahap selanjutnya.']];
+const KR=[['Apakah terdapat pergantian kepala sekolah selama pelaksanaan?','Bila ada, sebutkan nama kepala baru dan tanggal serah terima jabatan.',['Tidak','Ada']],['Apakah ada ruang yang dibangun di lantai 2 atau lebih?','Bila ada, sebutkan jenis ruang dan alasan pembangunan bertingkat.',['Tidak','Ada']],['Apakah ada menu pembangunan yang tidak disertai perencanaan perabot?','Bila ada, sebutkan menu tersebut dan rencana pengadaan perabotnya.',['Tidak','Ada']],['Apakah ada ruangan yang ukurannya kurang dari panduan?','Bila ada, sebutkan jenis ruang dan selisih ukurannya terhadap panduan.',['Tidak','Ada']],['Apakah toilet dewasa / difabel menggunakan kloset duduk?','Bila tidak, jelaskan jenis kloset yang digunakan.',['Ya','Tidak']],['Apakah progres satuan minus atau tidak dapat selesai sesuai jadwal PKS?','Bila ya, jelaskan penyebab dan estimasi tanggal penyelesaian.',['Tidak','Ya']]];
+const rad=(n,o)=>o.map(v=>`<label class="r"><input type="radio" name="${n}" value="${v}"> ${v}</label>`).join('');
+const fld=(k,t,o)=>t==='r'?rad(k,o):t==='s'?`<select name="${k}"><option value="">— Pilih Kabupaten/Kota —</option>${o.map(v=>`<option>${v}</option>`).join('')}</select>`:t==='f'?`<input type="text" name="${k}" value="${o}" readonly>`:`<input type="${t||'text'}" name="${k}">`;
+$('#idn').innerHTML=ID.map(([k,l,t,o])=>`<div class="g"><b>${l}</b><div>${fld(k,t,o)}</div></div>`).join('');
+$('#parts').innerHTML=P.map(([c,t,d,its])=>`<div class="sec">${t}</div><div class="card"><div class="cr">${d}</div>`+its.map((x,i)=>`<div class="it"><div class="q">${i+1}. ${x[0]}</div><div class="cr">${x[1]}</div>${rad(c+i,['0','1','2'])}<textarea name="${c}${i}n" placeholder="Catatan temuan…"></textarea></div>`).join('')+`</div>`).join('');
+$('#bt').innerHTML='<tr><th rowspan=2>No</th><th rowspan=2>Item Pekerjaan</th><th colspan=2>Rencana</th><th colspan=2>Realisasi</th></tr><tr><th>Volume</th><th>Anggaran (Rp)</th><th>Volume</th><th>Anggaran (Rp)</th></tr>'+BJ.map((b,i)=>`<tr><td>${i+1}</td><td>${b}</td>`+['pv','pa','rv','ra'].map(k=>`<td><input type="${k[1]=='a'?'number':'text'}" name="${k}${i}" ${k[1]=='a'?'class="am" inputmode="numeric"':''}></td>`).join('')+'</tr>').join('')+'<tr><th colspan=3>TOTAL</th><th id="tp" style="text-align:right">0</th><th></th><th id="tr" style="text-align:right">0</th></tr>';
+$('#bt').querySelectorAll('tr').forEach(r=>{const c=r.cells;if(c.length==6&&r.querySelector('input'))return});
+$('#nar').innerHTML=NR.map(([k,l,h])=>`<div class="it"><div class="q">${l}</div><div class="cr">${h}</div><textarea name="${k}" rows="3"></textarea></div>`).join('');
+$('#kr').innerHTML=KR.map((k,i)=>`<div class="it"><div class="q">${i+1}. ${k[0]}</div><div class="cr">${k[1]}</div>${rad('k'+i,k[2])}<textarea name="k${i}n" placeholder="Catatan / penjelasan"></textarea></div>`).join('');
+$('#ttd').innerHTML=['Tempat','Tanggal','Nama Responden','Nama Koordinator Fasilitator','Nama Fasilitator'].map((l,i)=>`<div class="g"><b>${l}</b><input type="text" name="t${i}"></div>`).join('')+'<div class="cr">TTD dan stempel dibubuhkan pada hasil cetak PDF.</div>';
+const fm=n=>(+n||0).toLocaleString('id-ID');
+function tot(){let a=0,b=0;for(let i=0;i<9;i++){a+=+V('pa'+i)||0;b+=+V('ra'+i)||0}$('#tp').textContent=fm(a);$('#tr').textContent=fm(b);return[a,b]}
+const KEY='visitasi-sd-2026';
+function save(){try{const d={};document.querySelectorAll('input,textarea,select').forEach(e=>{if(e.type==='radio'){if(e.checked)d[e.name]=e.value}else d[e.name]=e.value});localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');document.querySelectorAll('input,textarea,select').forEach(e=>{if(!(e.name in d))return;if(e.type==='radio')e.checked=d[e.name]===e.value;else e.value=d[e.name]})}catch(e){}const pv=document.querySelector('[name="prov"]');if(pv)pv.value='Sulawesi Tengah';tot()}
+document.addEventListener('input',()=>{tot();save()});document.addEventListener('change',save);load();
+$('#rs').onclick=()=>{if($('#rs').dataset.c!=='1'){$('#rs').dataset.c='1';$('#rs').textContent='Yakin? Klik lagi untuk menghapus';return}try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+function build(){
+const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),W=210,NV=[23,39,74],GD=[184,138,0];
+const sty={styles:{fontSize:8.5,cellPadding:2,lineColor:[200,205,215],lineWidth:.2,textColor:30},headStyles:{fillColor:NV,textColor:255,halign:'center'},margin:{left:14,right:14}};
+d.setFont('helvetica','bold');d.setFontSize(13);d.setTextColor(...NV);d.text('INSTRUMEN VISITASI DAN PENDAMPINGAN LAPANGAN',W/2,16,{align:'center'});
+d.setFont('helvetica','italic');d.setFontSize(10);d.setTextColor(60);d.text('Program Revitalisasi Sekolah Dasar (SD)',W/2,22,{align:'center'});
+d.setFont('helvetica','bold');d.setTextColor(...GD);d.text('TAHUN ANGGARAN 2026',W/2,28,{align:'center'});
+d.autoTable({...sty,startY:33,head:[[{content:'IDENTITAS RESPONDEN',colSpan:2}]],body:ID.map(([k,l])=>[l,V(k)||'................................']),columnStyles:{0:{fontStyle:'bold',cellWidth:45}}});
+d.setFontSize(8);d.setFont('helvetica','italic');d.setTextColor(90);
+d.text('Instrumen ini panduan operasional visitasi lapangan oleh Fasilitator Perguruan Tinggi dan bukan pengganti instrumen resmi Tim Pusat.',14,d.lastAutoTable.finalY+5);
+const sum=[];
+P.forEach(([c,t,ds,its])=>{let s=0,n=0;d.autoTable({...sty,startY:d.lastAutoTable.finalY+9,head:[[{content:t,colSpan:4}],['No','Indikator','Skor','Kriteria / Catatan Verifikasi']],
+body:its.map((x,i)=>{const v=V(c+i);if(v!==''){s+=+v;n++}return[i+1,x[0],{content:v===''?'-':v,styles:{halign:'center',fontStyle:'bold',fontSize:11}},x[1]+'\nCatatan: '+V(c+i+'n')]}),
+columnStyles:{0:{cellWidth:9,halign:'center'},1:{cellWidth:52},2:{cellWidth:14},3:{cellWidth:'auto'}}});sum.push([t.split(' — ')[0],s+' / '+its.length*2+'  ('+n+' dari '+its.length+' indikator terisi)'])});
+d.autoTable({...sty,startY:d.lastAutoTable.finalY+9,head:[[{content:'REKAP SKOR',colSpan:2}]],body:sum,columnStyles:{0:{fontStyle:'bold',cellWidth:35}}});
+const [a,b]=tot();
+d.autoTable({...sty,startY:d.lastAutoTable.finalY+9,head:[[{content:'Rencana dan Realisasi Penggunaan Dana Bantuan',colSpan:6}],[{content:'No',rowSpan:2},{content:'Item Pekerjaan',rowSpan:2},{content:'Rencana',colSpan:2},{content:'Realisasi',colSpan:2}],['Volume','Anggaran (Rp)','Volume','Anggaran (Rp)']].map((r,i)=>i==2?r:r),
+body:BJ.map((x,i)=>[i+1,x,V('pv'+i),V('pa'+i)?fm(V('pa'+i)):'',V('rv'+i),V('ra'+i)?fm(V('ra'+i)):'']).concat([[{content:'TOTAL',colSpan:2,styles:{fontStyle:'bold'}},'',{content:fm(a),styles:{fontStyle:'bold',halign:'right'}},'',{content:fm(b),styles:{fontStyle:'bold',halign:'right'}}]]),
+columnStyles:{0:{cellWidth:8,halign:'center'},3:{halign:'right'},5:{halign:'right'}}});
+d.setFontSize(9);d.setFont('helvetica','normal');d.setTextColor(30);d.text('Tahap termin pencairan bantuan: '+(V('termin')||'-'),14,d.lastAutoTable.finalY+6);
+d.autoTable({...sty,startY:d.lastAutoTable.finalY+10,head:[[{content:'Kendala & Solusi — Catatan Penting dan Rekomendasi',colSpan:1}]],body:NR.map(([k,l])=>[{content:l+'\n'+(V(k)||'-')}])});
+d.autoTable({...sty,startY:d.lastAutoTable.finalY+9,head:[['No','Pertanyaan Pemeriksaan (Catatan Verifikasi Kritis)','Jawaban','Catatan / Penjelasan']],
+body:KR.map((k,i)=>[i+1,k[0],V('k'+i)||'-',V('k'+i+'n')]),columnStyles:{0:{cellWidth:9,halign:'center'},2:{cellWidth:20,halign:'center',fontStyle:'bold'}}});
+let y=d.lastAutoTable.finalY+12;if(y>225){d.addPage();y=20}
+d.setFont('helvetica','bold');d.setFontSize(11);d.setTextColor(...NV);d.text('Lembar Pengesahan',14,y);
+d.setFont('helvetica','normal');d.setFontSize(9.5);d.setTextColor(30);d.text((V('t0')||'................................')+', '+(V('t1')||'................')+' 2026',W-14,y+7,{align:'right'});
+const cols=[['Responden','(TTD dan stempel satuan)',V('t2')],['Koordinator Fasilitator','(TTD)',V('t3')],['Fasilitator','(TTD)',V('t4')]];
+cols.forEach((c,i)=>{const x=14+i*61;d.setFont('helvetica','bold');d.text(c[0],x,y+16);d.setFont('helvetica','italic');d.setFontSize(8);d.text(c[1],x,y+21);d.setFont('helvetica','normal');d.setFontSize(9.5);d.text(c[2]||'..............................',x,y+48)});
+const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(120);d.text('Instrumen Visitasi Revitalisasi SD TA 2026 — Hal. '+i+'/'+n,W/2,291,{align:'center'})}
+return d}
+$('#go').onclick=()=>{const m=$('#msg');if(!window.jspdf){m.textContent='Library PDF belum termuat, periksa koneksi internet lalu coba lagi.';return}
+try{const blob=build().output('blob'),nm=(V('satuan')||'Sekolah').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_'),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Instrumen_Visitasi_'+nm+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);m.textContent='PDF berhasil diunduh ✔'}catch(e){m.textContent='Gagal membuat PDF: '+e.message}};
+</script>
+</body>
+</html>
